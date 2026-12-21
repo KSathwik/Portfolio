@@ -94,9 +94,11 @@ export async function POST(request: Request) {
       return fail(`Please keep your message under ${LIMITS.message.toLocaleString("en")} characters.`, 400);
     }
 
-    // FormSubmit wants to know which site a message came from. Use this site's own origin,
-    // checked above, never a value the visitor could choose.
-    const siteOrigin = `${new URL(request.url).protocol}//${host}`;
+    // FormSubmit wants to know which site a message came from, and only accepts the exact origin
+    // the form was activated on (https://…). Pass the browser's Origin: the check above already
+    // confirmed it is this site. (Rebuilding it from request.url can give http:// behind Vercel's
+    // proxy, which FormSubmit rejects.)
+    const siteOrigin = origin;
 
     let delivered = false;
     let reason = "";
