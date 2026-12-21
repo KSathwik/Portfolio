@@ -25,7 +25,7 @@ const interests = [
 ];
 
 const facts = [
-  { value: "45%", label: "faster ticket resolution with the support assistant" },
+  { value: "~3 min", label: "to draft a support reply with my assistant, down from ~15" },
   { value: "<5s", label: "to write and check an email draft, down from minutes" },
   { value: "0.955", label: "how well LungAI tells six chest conditions apart (1.0 is perfect)" },
   { value: degree.score.replace("CGPA: ", ""), label: "CGPA, B.Tech CSE (Data Science)" },
