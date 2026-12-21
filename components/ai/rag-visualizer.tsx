@@ -18,7 +18,7 @@ const SAMPLE_DOCS = [
   "FastAPI microservice handling JWT authentication and high-concurrency requests.",
   "Multi-agent ReAct workflow for email drafting, planning, and self-reflection.",
   "LungAI: a DenseNet-121 chest X-ray classifier served through a FastAPI inference API.",
-  "Salesforce Chatter API integration fetching support tickets and resolution logs.",
+  "Salesforce API integration fetching support ticket cases and customer context.",
 ];
 
 /*

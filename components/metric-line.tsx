@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 
-/* Figures inside a metric sentence (350+, 77.4%, 45%, 10,000+, <120ms) are set in mono; the sentence stays as written. */
+/* Figures inside a metric sentence (350+, 77.4%, 92%+, 5,000+, <120ms) are set in mono; the sentence stays as written. */
 const FIGURE = /(<?\d[\d,.]*(?:%\+?|\+|ms|x)?)/g;
 
 export function MetricLine({ text }: { text: string }) {
