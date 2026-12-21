@@ -18,7 +18,7 @@ const socialLinks = [
 export function Footer() {
   return (
     <footer className="border-t border-rule bg-paper">
-      <div className="wrap flex flex-col gap-8 pt-12 pb-24 sm:pb-12 md:flex-row md:items-start md:justify-between">
+      <div className="wrap flex flex-col gap-8 pt-12 pb-24 md:flex-row md:items-start md:justify-between">
         <div className="flex flex-col gap-2">
           <span className="font-display text-lg font-medium tracking-[var(--tracking-display)] text-ink">
             {PERSONAL_INFO.name}

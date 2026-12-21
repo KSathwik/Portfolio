@@ -45,6 +45,10 @@ export function PortfolioChatbot() {
   ]);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  // Set when the panel is closed from the keyboard, so focus goes back to the launcher.
+  const returnFocus = useRef(false);
   // The launcher waits until the hero heading has scrolled away, so it never sits on the portrait.
   const [pastHero, setPastHero] = useState(false);
 
@@ -57,6 +61,25 @@ export function PortfolioChatbot() {
     io.observe(heading);
     return () => io.disconnect();
   }, []);
+
+  // Focus the question box when the panel opens; back to the launcher after an Escape close.
+  useEffect(() => {
+    if (isOpen) {
+      // Not on touch screens, where focusing would throw the keyboard over the panel.
+      if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus({ preventScroll: true });
+    } else if (returnFocus.current) {
+      returnFocus.current = false;
+      launcherRef.current?.focus({ preventScroll: true });
+    }
+  }, [isOpen]);
+
+  const closeFromKeyboard = () => {
+    returnFocus.current = true;
+    setIsOpen(false);
+  };
+
+  // Suggestions help start a conversation; after the first question they give its answer the room.
+  const hasAsked = messages.some((m) => m.sender === "user");
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
@@ -100,6 +123,7 @@ export function PortfolioChatbot() {
       <AnimatePresence>
         {!isOpen && pastHero && (
           <motion.button
+            ref={launcherRef}
             type="button"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0, transition: UI_TRANSITION }}
@@ -127,6 +151,12 @@ export function PortfolioChatbot() {
             }`}
             role="dialog"
             aria-label="Search this portfolio"
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.stopPropagation();
+                closeFromKeyboard();
+              }
+            }}
           >
             {/* Header */}
             <div className="flex items-center justify-between gap-3 border-b border-rule bg-paper-2 px-4 py-3">
@@ -201,19 +231,21 @@ export function PortfolioChatbot() {
                   <div ref={messagesEndRef} />
                 </div>
 
-                {/* Preset prompts */}
-                <div className="flex flex-wrap gap-2 border-t border-rule bg-paper-2 px-3 py-3">
-                  {PRESET_PROMPTS.map((prompt) => (
-                    <button
-                      type="button"
-                      key={prompt}
-                      onClick={() => handleSend(prompt)}
-                      className="key key--sm h-auto justify-start py-1.5 text-left whitespace-normal"
-                    >
-                      {prompt}
-                    </button>
-                  ))}
-                </div>
+                {/* Preset prompts, until the first question */}
+                {!hasAsked && (
+                  <div className="flex flex-wrap gap-2 border-t border-rule bg-paper-2 px-3 py-3">
+                    {PRESET_PROMPTS.map((prompt) => (
+                      <button
+                        type="button"
+                        key={prompt}
+                        onClick={() => handleSend(prompt)}
+                        className="key key--sm h-auto justify-start py-1.5 text-left whitespace-normal"
+                      >
+                        {prompt}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
                 {/* Input */}
                 <form
@@ -227,6 +259,7 @@ export function PortfolioChatbot() {
                     Your question
                   </label>
                   <input
+                    ref={inputRef}
                     id="chatbot-input"
                     type="text"
                     value={input}

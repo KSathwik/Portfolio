@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CircleCheck, CircleAlert, Copy, Check } from "lucide-react";
 import { PERSONAL_INFO } from "@/data/portfolio-data";
-import { ResumeDownload, ResumeView } from "@/components/resume-viewer";
+import { ResumeDownload } from "@/components/resume-viewer";
 import { WhatsAppIcon } from "@/components/icons";
 
 const socialLinks = [
@@ -163,7 +163,6 @@ export function Contact() {
                 <span className="visually-hidden"> (opens in a new tab)</span>
               </a>
               <ResumeDownload className="btn" />
-              <ResumeView className="btn btn--ghost" />
             </div>
           </div>
 
