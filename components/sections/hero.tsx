@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ArrowDown, Mail, MapPin } from "lucide-react";
 import { GitHubIcon, LinkedInIcon, WhatsAppIcon } from "@/components/icons";
-import { ResumeDownload, ResumeView } from "@/components/resume-viewer";
+import { ResumeDownload } from "@/components/resume-viewer";
 import { SketchBanner } from "@/components/sketch-banner";
 import { PeekPhotos } from "@/components/peek-photos";
 import {
@@ -73,7 +73,6 @@ export function Hero() {
               See my work
               <ArrowDown size={16} aria-hidden="true" />
             </a>
-            <ResumeView className="link ml-1 inline-flex min-h-11 items-center text-sm" label="View resume" icon={false} />
           </div>
 
           <div className="enter grid grid-cols-2 gap-1 text-sm text-ink-3 sm:flex sm:flex-wrap sm:items-center sm:gap-2" style={step(4)}>

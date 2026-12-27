@@ -52,12 +52,21 @@ export function CommandPalette() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [open, close]);
 
+  // Every word of the query must start a word somewhere in the item ("rag python" finds a
+  // project that mentions both; "rag" doesn't match "storage").
+  const words = query
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+  const matches = (...fields: (string | string[] | undefined)[]) => {
+    const text = fields.flat().join(" ").toLowerCase();
+    return words.every((w) => w.test(text));
+  };
+
   const searchResults = [
-    ...PROJECTS_DATA.filter(
-      (p) =>
-        p.title.toLowerCase().includes(query.toLowerCase()) ||
-        p.technologies.some((t) => t.toLowerCase().includes(query.toLowerCase())) ||
-        p.description.toLowerCase().includes(query.toLowerCase())
+    ...PROJECTS_DATA.filter((p) =>
+      matches(p.title, p.technologies, p.description, p.longDescription, p.highlights, p.category)
     ).map((p) => ({
       id: p.id,
       title: p.title,
@@ -68,11 +77,7 @@ export function CommandPalette() {
     })),
     ...EXPERIENCE_DATA.flatMap((e) =>
       e.projects
-        .filter(
-          (proj) =>
-            proj.name.toLowerCase().includes(query.toLowerCase()) ||
-            proj.technologies.some((t) => t.toLowerCase().includes(query.toLowerCase()))
-        )
+        .filter((proj) => matches(proj.name, proj.technologies, proj.description, proj.responsibilities, e.company))
         .map((proj) => ({
           id: `${e.id}-${proj.name}`,
           title: `${proj.name} (${e.company})`,
@@ -82,11 +87,7 @@ export function CommandPalette() {
           href: `#experience`,
         }))
     ),
-    ...SKILL_CATEGORIES.filter(
-      (s) =>
-        s.title.toLowerCase().includes(query.toLowerCase()) ||
-        s.skills.some((sk) => sk.toLowerCase().includes(query.toLowerCase()))
-    ).map((s) => ({
+    ...SKILL_CATEGORIES.filter((s) => matches(s.title, s.skills)).map((s) => ({
       id: s.title,
       title: s.title,
       type: "Skills",
@@ -94,9 +95,7 @@ export function CommandPalette() {
       icon: Code2,
       href: `#skills`,
     })),
-    ...CERTIFICATIONS_DATA.filter((c) =>
-      c.title.toLowerCase().includes(query.toLowerCase())
-    ).map((c) => ({
+    ...CERTIFICATIONS_DATA.filter((c) => matches(c.title, c.issuer, c.highlights)).map((c) => ({
       id: c.title,
       title: c.title,
       type: "Certification",
